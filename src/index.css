@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 200 20% 98%;
+    --foreground: 200 25% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 200 25% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 25% 10%;
+
+    --primary: 152 72% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 200 18% 94%;
+    --secondary-foreground: 200 25% 15%;
+
+    --muted: 200 15% 92%;
+    --muted-foreground: 200 10% 45%;
+
+    --accent: 168 60% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 200 15% 88%;
+    --input: 200 15% 88%;
+    --ring: 152 72% 42%;
+
+    --radius: 0.75rem;
+
+    --ev-dark: 200 30% 8%;
+    --ev-glow: 152 80% 50%;
+    --ev-surface: 200 20% 96%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 152 72% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 200 18% 94%;
+    --sidebar-accent-foreground: 200 25% 15%;
+    --sidebar-border: 200 15% 88%;
+    --sidebar-ring: 152 72% 42%;
+  }
+
+  .dark {
+    --background: 200 30% 6%;
+    --foreground: 200 10% 95%;
+
+    --card: 200 25% 10%;
+    --card-foreground: 200 10% 95%;
+
+    --popover: 200 25% 10%;
+    --popover-foreground: 200 10% 95%;
+
+    --primary: 152 72% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 200 20% 15%;
+    --secondary-foreground: 200 10% 90%;
+
+    --muted: 200 20% 15%;
+    --muted-foreground: 200 10% 60%;
+
+    --accent: 168 60% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 200 20% 18%;
+    --input: 200 20% 18%;
+    --ring: 152 72% 45%;
+
+    --ev-dark: 200 30% 4%;
+    --ev-glow: 152 80% 55%;
+    --ev-surface: 200 25% 12%;
+
+    --sidebar-background: 200 30% 6%;
+    --sidebar-foreground: 200 10% 90%;
+    --sidebar-primary: 152 72% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 200 20% 15%;
+    --sidebar-accent-foreground: 200 10% 90%;
+    --sidebar-border: 200 20% 18%;
+    --sidebar-ring: 152 72% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    overflow-y: scroll;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50;
+  }
+
+  .glow-green {
+    box-shadow: 0 0 20px hsl(var(--ev-glow) / 0.3), 0 0 60px hsl(var(--ev-glow) / 0.1);
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+  }
+}
