@@ -8,6 +8,7 @@ import StationMap from "@/components/StationMap";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { type ChargingStation } from "@/types/station";
+import { fetchExternalStations } from "@/lib/overpass";
 
 // Map a DB station to the ChargingStation shape used by cards/map
 function mapStation(s: any): ChargingStation {
@@ -55,8 +56,16 @@ const Index = () => {
         .select(`*, evses (*, connectors (*))`)
         .eq("is_active", true)
         .limit(6);
-      if (error) return [];
-      return (data || []).map(mapStation);
+      
+      const dbStations = error ? [] : (data || []).map(mapStation);
+      
+      // If we don't have enough DB stations, fetch external ones to fill the map
+      if (dbStations.length < 6) {
+        const external = await fetchExternalStations();
+        return [...dbStations, ...external].slice(0, 6);
+      }
+      
+      return dbStations;
     },
   });
 

@@ -8,6 +8,7 @@ import StationMap from "@/components/StationMap";
 import { type ChargingStation } from "@/types/station";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { fetchExternalStations } from "@/lib/overpass";
 
 const chargerTypes = ["All", "Level 1", "Level 2", "DC Fast", "CCS2", "Type 2", "CHAdeMO"] as const;
 
@@ -54,8 +55,20 @@ const Stations = () => {
     },
   });
 
+  // Fetch external OSM stations
+  const { data: externalStations, isLoading: isLoadingExternal } = useQuery({
+    queryKey: ["external-stations"],
+    queryFn: fetchExternalStations,
+    staleTime: 1000 * 60 * 10, // Cache external stations for 10 minutes
+  });
+
+  const isLoadingTotal = isLoading || isLoadingExternal;
+
   const filtered = useMemo(() => {
-    let result = dbStations ?? [];
+    // Merge database stations and external OSM stations
+    const combinedStations = [...(dbStations ?? []), ...(externalStations ?? [])];
+    
+    let result = combinedStations;
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -82,7 +95,7 @@ const Stations = () => {
       });
     }
     return result;
-  }, [search, typeFilter, sortBy, dbStations]);
+  }, [search, typeFilter, sortBy, dbStations, externalStations]);
 
   // Handle map pin clicks: select station and scroll list
   const handleMarkerClick = (stationId: string) => {
@@ -142,7 +155,7 @@ const Stations = () => {
       </div>
 
       {/* Main Split Layout */}
-      {isLoading ? (
+      {isLoadingTotal ? (
         <div className="flex items-center justify-center flex-1">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
