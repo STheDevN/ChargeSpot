@@ -33,6 +33,9 @@ const Stations = () => {
   const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
 
+  // Map viewport state for dynamic API fetching
+  const [mapViewport, setMapViewport] = useState({ lat: 18.5204, lng: 73.8567, distance: 50 });
+
   // Refs for scrolling the list to the selected item
   const listRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -55,12 +58,10 @@ const Stations = () => {
     },
   });
 
-  // Fetch external OpenChargeMap stations
+  // Fetch external OpenChargeMap stations dynamically based on map viewport
   const { data: externalStations, isLoading: isLoadingExternal } = useQuery({
-    queryKey: ["external-stations"],
-    // Defaulting to Pune, India coordinates as an example.
-    // In a real app, this would dynamically use the user's geolocation or map center.
-    queryFn: () => fetchExternalStations(18.5204, 73.8567, 50),
+    queryKey: ["external-stations", mapViewport.lat, mapViewport.lng, mapViewport.distance],
+    queryFn: () => fetchExternalStations(mapViewport.lat, mapViewport.lng, mapViewport.distance),
     staleTime: 1000 * 60 * 10, // Cache external stations for 10 minutes
   });
 
@@ -109,6 +110,10 @@ const Stations = () => {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
+
+  const handleBoundsChange = useCallback((lat: number, lng: number, distanceMiles: number) => {
+    setMapViewport({ lat, lng, distance: distanceMiles });
+  }, []);
 
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] max-w-[1600px] mx-auto w-full overflow-hidden">
@@ -208,6 +213,7 @@ const Stations = () => {
                 selectedStationId={selectedStationId}
                 onMarkerHover={setHoveredStationId}
                 onMarkerClick={handleMarkerClick}
+                onBoundsChange={handleBoundsChange}
               />
             </div>
           </div>

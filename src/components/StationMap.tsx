@@ -88,6 +88,7 @@ interface StationMapProps {
   selectedStationId?: string | null;
   onMarkerClick?: (stationId: string) => void;
   onMarkerHover?: (stationId: string | null) => void;
+  onBoundsChange?: (lat: number, lng: number, distanceMiles: number) => void;
 }
 
 const StationMap = ({ 
@@ -97,7 +98,8 @@ const StationMap = ({
   hoveredStationId,
   selectedStationId,
   onMarkerClick,
-  onMarkerHover
+  onMarkerHover,
+  onBoundsChange
 }: StationMapProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -111,7 +113,11 @@ const StationMap = ({
 
   // Track if we've set bounds so we don't snap the user's map while they are exploring
   const hasFitInitialBounds = useRef(false);
-  const prevStationsCount = useRef(0);
+
+  const onBoundsChangeRef = useRef(onBoundsChange);
+  useEffect(() => {
+    onBoundsChangeRef.current = onBoundsChange;
+  }, [onBoundsChange]);
 
   const addMarkers = useCallback(
     (map: L.Map, markers: L.LayerGroup, loc: [number, number] | null) => {
@@ -249,6 +255,17 @@ const StationMap = ({
       addMarkers(map, markers, userLocationRef.current);
     });
 
+    map.on("moveend", () => {
+      if (onBoundsChangeRef.current) {
+        const center = map.getCenter();
+        const bounds = map.getBounds();
+        const distanceMeters = center.distanceTo(bounds.getNorthEast());
+        const distanceMiles = (distanceMeters / 1000) * 0.621371;
+        // Limit to 200 miles max to prevent massive API queries on zoom out
+        onBoundsChangeRef.current(center.lat, center.lng, Math.min(distanceMiles, 200));
+      }
+    });
+
     // In split view, the map container height might change when switching layouts
     setTimeout(() => {
       map.invalidateSize();
@@ -269,11 +286,8 @@ const StationMap = ({
 
     addMarkers(map, markers, userLocation);
 
-    // Only fit bounds initially or if the number of stations drastically changes (e.g., after search)
-    // We do NOT want to fitBounds on every hover or minor state change, which causes the map to jump back.
-    const stationsChanged = prevStationsCount.current !== stations.length;
-    
-    if (!selectedStationId && stations.length > 0 && (!hasFitInitialBounds.current || stationsChanged)) {
+    // Only fit bounds initially
+    if (!selectedStationId && stations.length > 0 && !hasFitInitialBounds.current) {
       if (userLocation && !singleStation) {
         const radius = getRadiusForZoom(map.getZoom());
         const visible = stations.filter((s) => getDistance(userLocation[0], userLocation[1], s.lat, s.lng) <= radius);
@@ -287,7 +301,6 @@ const StationMap = ({
         map.fitBounds(bounds, { padding: [40, 40] });
       }
       hasFitInitialBounds.current = true;
-      prevStationsCount.current = stations.length;
     }
   }, [stations, userLocation, addMarkers, singleStation]);
 
