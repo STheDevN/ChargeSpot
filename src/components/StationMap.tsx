@@ -109,6 +109,10 @@ const StationMap = ({
   const [visibleInfo, setVisibleInfo] = useState({ count: stations.length, radius: 0 });
   const [routeDistance, setRouteDistance] = useState<number | null>(null);
 
+  // Track if we've set bounds so we don't snap the user's map while they are exploring
+  const hasFitInitialBounds = useRef(false);
+  const prevStationsCount = useRef(0);
+
   const addMarkers = useCallback(
     (map: L.Map, markers: L.LayerGroup, loc: [number, number] | null) => {
       markers.clearLayers();
@@ -265,8 +269,11 @@ const StationMap = ({
 
     addMarkers(map, markers, userLocation);
 
-    // Only fit bounds initially or if user location changes, not when selection changes
-    if (!selectedStationId) {
+    // Only fit bounds initially or if the number of stations drastically changes (e.g., after search)
+    // We do NOT want to fitBounds on every hover or minor state change, which causes the map to jump back.
+    const stationsChanged = prevStationsCount.current !== stations.length;
+    
+    if (!selectedStationId && stations.length > 0 && (!hasFitInitialBounds.current || stationsChanged)) {
       if (userLocation && !singleStation) {
         const radius = getRadiusForZoom(map.getZoom());
         const visible = stations.filter((s) => getDistance(userLocation[0], userLocation[1], s.lat, s.lng) <= radius);
@@ -275,10 +282,12 @@ const StationMap = ({
           bounds.extend(userLocation);
           map.fitBounds(bounds, { padding: [40, 40] });
         }
-      } else if (!userLocation && !singleStation && stations.length > 0) {
+      } else if (!userLocation && !singleStation) {
         const bounds = L.latLngBounds(stations.map((s) => [s.lat, s.lng] as [number, number]));
         map.fitBounds(bounds, { padding: [40, 40] });
       }
+      hasFitInitialBounds.current = true;
+      prevStationsCount.current = stations.length;
     }
   }, [stations, userLocation, addMarkers, singleStation]);
 
