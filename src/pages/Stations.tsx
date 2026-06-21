@@ -7,7 +7,7 @@ import StationCard from "@/components/StationCard";
 import StationMap from "@/components/StationMap";
 import { type ChargingStation } from "@/types/station";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { fetchExternalStations } from "@/lib/openchargemap";
 
 const chargerTypes = ["All", "Level 1", "Level 2", "DC Fast", "CCS2", "Type 2", "CHAdeMO"] as const;
@@ -63,6 +63,7 @@ const Stations = () => {
     queryKey: ["external-stations", mapViewport.lat, mapViewport.lng, mapViewport.distance],
     queryFn: () => fetchExternalStations(mapViewport.lat, mapViewport.lng, mapViewport.distance),
     staleTime: 1000 * 60 * 10, // Cache external stations for 10 minutes
+    placeholderData: keepPreviousData, // Prevent map from flashing empty while loading new areas
   });
 
   const isLoadingTotal = isLoading || isLoadingExternal;

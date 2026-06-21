@@ -20,7 +20,7 @@ export async function fetchExternalStations(
     `&longitude=${longitude}` +
     `&distance=${distance}` +
     `&distanceunit=Miles` +
-    `&maxresults=100` +
+    `&maxresults=500` +
     `&verbose=false` +
     `&compact=true` + // Use compact to reduce payload size
     `&key=${apiKey}`;
