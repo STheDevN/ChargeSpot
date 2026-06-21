@@ -3,9 +3,10 @@ import { type ChargingStation, type EVSE, type Connector } from "@/types/station
 // OpenChargeMap API Integration
 // Requires VITE_OCM_API_KEY in .env
 export async function fetchExternalStations(
-  latitude: number = 18.5204, // Default to Pune, India if not provided
-  longitude: number = 73.8567,
-  distance: number = 500 // Search radius in miles
+  swLat: number | null = null,
+  swLng: number | null = null,
+  neLat: number | null = null,
+  neLng: number | null = null
 ): Promise<ChargingStation[]> {
   // Use the API key from environment variables, or throw a helpful error if missing
   const apiKey = import.meta.env.VITE_OCM_API_KEY;
@@ -15,11 +16,13 @@ export async function fetchExternalStations(
     return [];
   }
 
+  // If bounding box isn't provided, fallback to India generic bounding box
+  const boundingbox = (swLat && swLng && neLat && neLng)
+    ? `(${neLat},${swLng}),(${swLat},${neLng})`
+    : `(37.6,68.7),(8.4,97.25)`;
+
   const url = `https://api.openchargemap.io/v3/poi/?output=json` +
-    `&latitude=${latitude}` +
-    `&longitude=${longitude}` +
-    `&distance=${distance}` +
-    `&distanceunit=Miles` +
+    `&boundingbox=${boundingbox}` +
     `&maxresults=500` +
     `&verbose=false` +
     `&compact=true` + // Use compact to reduce payload size

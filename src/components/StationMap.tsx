@@ -88,7 +88,7 @@ interface StationMapProps {
   selectedStationId?: string | null;
   onMarkerClick?: (stationId: string) => void;
   onMarkerHover?: (stationId: string | null) => void;
-  onBoundsChange?: (lat: number, lng: number, distanceMiles: number) => void;
+  onBoundsChange?: (swLat: number, swLng: number, neLat: number, neLng: number) => void;
 }
 
 const StationMap = ({ 
@@ -257,12 +257,10 @@ const StationMap = ({
 
     map.on("moveend", () => {
       if (onBoundsChangeRef.current) {
-        const center = map.getCenter();
         const bounds = map.getBounds();
-        const distanceMeters = center.distanceTo(bounds.getNorthEast());
-        const distanceMiles = (distanceMeters / 1000) * 0.621371;
-        // Limit to 200 miles max to prevent massive API queries on zoom out
-        onBoundsChangeRef.current(center.lat, center.lng, Math.min(distanceMiles, 200));
+        const sw = bounds.getSouthWest();
+        const ne = bounds.getNorthEast();
+        onBoundsChangeRef.current(sw.lat, sw.lng, ne.lat, ne.lng);
       }
     });
 

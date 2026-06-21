@@ -33,8 +33,10 @@ const Stations = () => {
   const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
 
-  // Map viewport state for dynamic API fetching
-  const [mapViewport, setMapViewport] = useState({ lat: 18.5204, lng: 73.8567, distance: 50 });
+  // Map bounds state for dynamic API fetching (swLat, swLng, neLat, neLng)
+  const [mapBounds, setMapBounds] = useState<{ swLat: number | null, swLng: number | null, neLat: number | null, neLng: number | null }>({ 
+    swLat: null, swLng: null, neLat: null, neLng: null 
+  });
 
   // Refs for scrolling the list to the selected item
   const listRef = useRef<HTMLDivElement>(null);
@@ -58,10 +60,10 @@ const Stations = () => {
     },
   });
 
-  // Fetch external OpenChargeMap stations dynamically based on map viewport
+  // Fetch external OpenChargeMap stations dynamically based on map bounds
   const { data: externalStations, isLoading: isLoadingExternal } = useQuery({
-    queryKey: ["external-stations", mapViewport.lat, mapViewport.lng, mapViewport.distance],
-    queryFn: () => fetchExternalStations(mapViewport.lat, mapViewport.lng, mapViewport.distance),
+    queryKey: ["external-stations", mapBounds.swLat, mapBounds.swLng, mapBounds.neLat, mapBounds.neLng],
+    queryFn: () => fetchExternalStations(mapBounds.swLat, mapBounds.swLng, mapBounds.neLat, mapBounds.neLng),
     staleTime: 1000 * 60 * 10, // Cache external stations for 10 minutes
     placeholderData: keepPreviousData, // Prevent map from flashing empty while loading new areas
   });
@@ -112,8 +114,8 @@ const Stations = () => {
     }
   };
 
-  const handleBoundsChange = useCallback((lat: number, lng: number, distanceMiles: number) => {
-    setMapViewport({ lat, lng, distance: distanceMiles });
+  const handleBoundsChange = useCallback((swLat: number, swLng: number, neLat: number, neLng: number) => {
+    setMapBounds({ swLat, swLng, neLat, neLng });
   }, []);
 
   return (
