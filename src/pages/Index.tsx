@@ -8,7 +8,7 @@ import StationMap from "@/components/StationMap";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { type ChargingStation } from "@/types/station";
-import { fetchExternalStations } from "@/lib/overpass";
+import { fetchExternalStations } from "@/lib/openchargemap";
 
 // Map a DB station to the ChargingStation shape used by cards/map
 function mapStation(s: any): ChargingStation {

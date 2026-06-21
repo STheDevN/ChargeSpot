@@ -8,7 +8,7 @@ import StationMap from "@/components/StationMap";
 import { type ChargingStation } from "@/types/station";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
-import { fetchExternalStations } from "@/lib/overpass";
+import { fetchExternalStations } from "@/lib/openchargemap";
 
 const chargerTypes = ["All", "Level 1", "Level 2", "DC Fast", "CCS2", "Type 2", "CHAdeMO"] as const;
 
@@ -55,17 +55,19 @@ const Stations = () => {
     },
   });
 
-  // Fetch external OSM stations
+  // Fetch external OpenChargeMap stations
   const { data: externalStations, isLoading: isLoadingExternal } = useQuery({
     queryKey: ["external-stations"],
-    queryFn: fetchExternalStations,
+    // Defaulting to Pune, India coordinates as an example.
+    // In a real app, this would dynamically use the user's geolocation or map center.
+    queryFn: () => fetchExternalStations(18.5204, 73.8567, 50),
     staleTime: 1000 * 60 * 10, // Cache external stations for 10 minutes
   });
 
   const isLoadingTotal = isLoading || isLoadingExternal;
 
   const filtered = useMemo(() => {
-    // Merge database stations and external OSM stations
+    // Merge database stations and external OpenChargeMap stations
     const combinedStations = [...(dbStations ?? []), ...(externalStations ?? [])];
     
     let result = combinedStations;
