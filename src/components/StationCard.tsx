@@ -4,14 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ChargingStation } from "@/types/station";
 
-const StationCard = ({ 
+const StationCard = ({
   station,
   isSelected,
   isHovered,
   onMouseEnter,
   onMouseLeave,
-  onClick
-}: { 
+  onClick,
+}: {
   station: ChargingStation;
   isSelected?: boolean;
   isHovered?: boolean;
@@ -20,8 +20,10 @@ const StationCard = ({
   onClick?: () => void;
 }) => {
   const navigate = useNavigate();
-  const allConnectors = station.evses?.flatMap(evse => evse.connectors) || [];
-  const available = allConnectors.filter((c) => c.status === "available").length;
+  const allConnectors = station.evses?.flatMap((evse) => evse.connectors) || [];
+  const available = allConnectors.filter(
+    (c) => c.status === "available",
+  ).length;
   const total = allConnectors.length;
 
   return (
@@ -30,7 +32,11 @@ const StationCard = ({
       onMouseLeave={onMouseLeave}
       onClick={onClick}
       className={`group block glass rounded-xl overflow-hidden hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 cursor-pointer ${
-        isSelected ? 'ring-2 ring-primary shadow-md' : isHovered ? 'ring-1 ring-primary/50' : 'border border-border'
+        isSelected
+          ? "ring-2 ring-primary shadow-md"
+          : isHovered
+            ? "ring-1 ring-primary/50"
+            : "border border-border"
       }`}
     >
       <div className="relative h-40 sm:h-48 overflow-hidden">
@@ -41,10 +47,18 @@ const StationCard = ({
         />
         <div className="absolute top-3 right-3">
           <Badge
-            variant={available > 0 ? "default" : "destructive"}
+            variant={
+              allConnectors.every((c) => c.status === "unknown")
+                ? "secondary"
+                : available > 0
+                  ? "default"
+                  : "destructive"
+            }
             className="text-xs shadow-md"
           >
-            {available}/{total} Available
+            {!total || allConnectors.every((c) => c.status === "unknown")
+              ? "Status unknown"
+              : available + " available"}
           </Badge>
         </div>
       </div>
@@ -59,8 +73,12 @@ const StationCard = ({
         <div className="flex items-center gap-4 mt-3">
           <div className="flex items-center gap-1 text-sm">
             <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-            <span className="font-medium text-foreground">{station.rating || 0}</span>
-            <span className="text-muted-foreground">({station.reviewCount || 0})</span>
+            <span className="font-medium text-foreground">
+              {station.rating ?? "Unrated"}
+            </span>
+            <span className="text-muted-foreground">
+              ({station.reviewCount || 0})
+            </span>
           </div>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
@@ -70,11 +88,16 @@ const StationCard = ({
         <div className="flex flex-wrap gap-1.5 mt-3">
           {allConnectors
             .reduce((types, c) => {
-              if (c.connector_type && !types.includes(c.connector_type)) types.push(c.connector_type);
+              if (c.connector_type && !types.includes(c.connector_type))
+                types.push(c.connector_type);
               return types;
             }, [] as string[])
             .map((type) => (
-              <Badge key={type} variant="secondary" className="text-[10px] sm:text-xs font-normal">
+              <Badge
+                key={type}
+                variant="secondary"
+                className="text-[10px] sm:text-xs font-normal"
+              >
                 <Zap className="h-3 w-3 mr-1" />
                 {type}
               </Badge>
@@ -85,7 +108,10 @@ const StationCard = ({
             variant={isSelected ? "default" : "secondary"}
             size="sm"
             className="flex-1 text-xs"
-            onClick={(e) => { e.stopPropagation(); navigate(`/stations/${station.id}`); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/stations/${station.id}`);
+            }}
           >
             View Details
           </Button>

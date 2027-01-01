@@ -1,0 +1,121 @@
+Station data via https://github.com/openchargemap/ocm-export, compacted and geographically indexed. Names and license statements from the included reference data.
+
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ · CC0 https://creativecommons.org/publicdomain/zero/1.0/ · OGL https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/
+
+1 Open Charge Map Contributors http://openchargemap.org Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+2 afdc.energy.gov http://www.afdc.energy.gov/ This data is provided by the National Renewable Energy Laboratory ("NREL"), which is operated by the Alliance for Sustainable Energy, LLC ("Alliance"), for the U.S. Department of Energy ("DOE"), and may be used for any purpose whatsoever.
+
+18 UK National Charge Point Registry http://chargepoints.dft.gov.uk Contains public sector information licensed under the Open Government Licence v2.0.
+
+19 NOBIL https://nobil.no/ NOBIL by Enova is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) License.
+
+24 AddÉnergie Technologies Inc. http://www.addenergietechnologies.com/ http://creativecommons.org/licenses/by/3.0
+
+28 data.gouv.fr https://www.data.gouv.fr/fr/datasets/fichier-consolide-des-bornes-de-recharge-pour-vehicules-electriques/ Open License: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+
+29 Bundesnetzagentur.de https://bundesnetzagentur.de Provided by Bundesnetzagentur.de under the CC-BY 4.0 license
+
+30 EVIO - Electrical Mobility, Lda https://go-evio.com/ CC-BY
+
+31 SITRONICS PAO https://www.sitronics-electro.com/en Licensed under CC0 by data sharing agreement
+
+32 Lithuanian Road Administration https://ev.lakd.lt/en/open_source Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+33 Gaia Green Tech SLU https://gaiacharge.com Licensed under CC0 by data sharing agreement
+
+34 Toger.co https://toger.co Licensed under CC0  by data sharing agreement
+
+35 Electric Era https://electriceratechnologies.com/ Licensed under CC0 by data sharing agreement
+
+36 ITCharge https://itcharge.ru Licensed under CC0  by data sharing agreement
+
+37 Voltrelli https://evozone.app Licensed under CC0  by data sharing agreement
+
+38 PowerGo https://www.powergo.energy/ Licensed under CC0 by data sharing agreement
+
+39 Punkt-E https://punkt-e.ru/ Licensed under CC0 by data sharing agreement
+
+40 Easy Volt https://www.ezvolt.com.br Licensed under CC0 by data sharing agreement
+
+41 ChargeSini https://www.chargesini.com Licensed under CC0 by data sharing agreement
+
+42 Otopriz https://otopriz.com.tr Licensed under CC0 by data sharing agreement
+
+43 EV24 https://ev24.cloud Licensed under CC0 by data sharing agreement
+
+45 Greems Technologies http://www.greems.io Licensed under CC0 by data sharing agreement
+
+46 Voltspot https://my.voltspot.net Licensed under CC0 by data sharing agreement
+
+47  Stuart Energy, UAB https://www.stuart.energy Licensed under CC0 by data sharing agreement
+
+48 QRSOLVE sp. z o. o. http://ev24.cloud Licensed under CC0 by data sharing agreement
+
+53 NordOCPI https://nordocpi.viaaq.eu Licensed under CC0 by data sharing agreement
+
+54 PowerGo https://www.powergo.nl/ Licensed under CC0 by data sharing agreement
+
+55 Asynio https://asynio.com Licensed under CC0 by data sharing agreement
+
+57 YellotMob https://yellotmob.com.br/?utm_source=google&utm_medium=cpc&utm_campaign=b2b&gad_source=1&gad_campaignid=20634818285&gclid=CjwKCAiAz_DIBhBJEiwAVH2XwGys2eWV7Bzr9RNvpJqylR8FAyJAlAz6ylq-2Tw2wot3wgeyjhe2EBoCxPsQAvD_BwE Licensed under CC0 by data sharing agreement
+
+61 JuiceNet https://www.juicenet.ai Licensed under CC0 by data sharing agreement
+
+62 Petite Borne https://www.petiteborne.fr/ Licensed under CC0 by data sharing agreement
+
+66 Salzer Electronics Limited https://www.salzernexcharge.com Licensed under CC0 by data sharing agreement
+
+67 ChargeX https://chargexindia.com/ Licensed under CC0 by data sharing agreement
+
+68 ENERG.IA GESTAO DE ENERGIA LTDA https://energiainteligente.net/recarga-ev Licensed under CC0 by data sharing agreement
+
+69 Gozero Ltd https://gozerocharge.com Licensed under CC0 by data sharing agreement
+
+72 Thoth https://painel.plugaki.com.br Licensed under CC0 by data sharing agreement
+
+74 FARADAY EVCS INC https://www.fday.io Licensed under CC0 by data sharing agreement
+
+96 ChargeNow (Pty) Ltd https://www.swiftcharge.co.za Licensed under CC0 by data sharing agreement
+
+97 Chargia Mobility SL https://hellochargia.com Licensed under CC0 by data sharing agreement
+
+98 inergia GmbH https://inergia.de Licensed under CC0 by data sharing agreement
+
+100 Spott https://spott.eco Licensed under CC0 by data sharing agreement
+
+105 EV PLUG https://www.evplug.ro/ Licensed under CC0 by data sharing agreement
+
+108 Fount https://fount.energy/ Licensed under CC0 by data sharing agreement
+
+110 TriCharge https://tricharge.com.br Licensed under CC0 by data sharing agreement
+
+111 Multcharge https://www.multcharge.com.br Licensed under CC0 by data sharing agreement
+
+113 evMax.app https://evmax.app Licensed under CC0 by data sharing agreement
+
+114 Clube Charger https://www.clubecharger.com Licensed under CC0 by data sharing agreement
+
+115 EVee Buddy https://eveebuddy.com Licensed under CC0 by data sharing agreement
+
+116 AgeVolt https://www.agevolt.com Licensed under CC0 by data sharing agreement
+
+148 FLASH HUB https://flashhubev.in Licensed under CC0 by data sharing agreement
+
+151 EVCharge.hr https://www.evcharge.hr Licensed under CC0 by data sharing agreement
+
+152 VAPT https://vaptrecarga.com.br/ Licensed under CC0 by data sharing agreement
+
+153 Coulomb Energia https://www.coulombenergia.com/ Licensed under CC0 by data sharing agreement
+
+154 EV.IQ https://ev.iq Licensed under CC0 by data sharing agreement
+
+155 SAEV Charge https://www.saevcharge.co.za/ Licensed under CC0 by data sharing agreement
+
+157 Fix Charge https://www.fixcharge.io Licensed under CC0 by data sharing agreement
+
+158 Global WATT https://www.globalwatt.com.br Licensed under CC0 by data sharing agreement
+
+159 ChargeX https://chargex.eco Licensed under CC0 by data sharing agreement
+
+160 Conduit Energy https://www.conduit-energy.com/ Licensed under CC0 by data sharing agreement

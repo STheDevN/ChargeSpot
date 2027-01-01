@@ -26,7 +26,7 @@ const Login = () => {
     if (error) {
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Welcome back! âš¡" });
+      toast({ title: "Welcome back! ⚡" });
       navigate("/");
     }
   };

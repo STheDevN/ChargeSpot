@@ -6,6 +6,7 @@
   | { [key: string]: Json | undefined }
   | Json[]
 
+type Table<T>={Row:T;Insert:Partial<T>;Update:Partial<T>;Relationships:[]}
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -14,6 +15,14 @@ export type Database = {
   }
   public: {
     Tables: {
+ sessions_ev:Table<{id:number;user_id:string;started:string;ended:string;meter_start:number;meter_stop:number;amount:number;paid:boolean;refunded:boolean;invoice:string}>
+ memberships:Table<{user_id:string;active:boolean}>
+      notifications:Table<{user_id:string;id:string;message:string;created_at:string}>
+      inquiries:Table<{id:string;name:string;email:string;subject:string;message:string;created_at:string}>
+      favorites:Table<{station_id:string;user_id:string;label:string}>
+      settings:Table<{id:number;platform:string;support:string}>
+      reservations:Table<{id:string;connector_id:string;user_id:string;starts:string;ends:string;cancelled:boolean}>
+      audit_log:Table<{id:number;entity:string;operation:string;actor:string;created_at:string;details:Json}>
       application_documents: {
         Row: {
           created_at: string
@@ -236,6 +245,7 @@ export type Database = {
           protocol_version:
             | Database["public"]["Enums"]["protocol_version"]
             | null
+          review_notes?: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           site_count: number | null
@@ -259,6 +269,7 @@ export type Database = {
           protocol_version?:
             | Database["public"]["Enums"]["protocol_version"]
             | null
+          review_notes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           site_count?: number | null
@@ -282,6 +293,7 @@ export type Database = {
           protocol_version?:
             | Database["public"]["Enums"]["protocol_version"]
             | null
+          review_notes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           site_count?: number | null
@@ -354,6 +366,11 @@ export type Database = {
       }
       host_applications: {
         Row: {
+          district?: string | null
+          taluka?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          document_path?: string | null
           address: string
           amenities: string[] | null
           city: string
@@ -386,6 +403,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          district?: string | null
+          taluka?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          document_path?: string | null
           address: string
           amenities?: string[] | null
           city: string
@@ -418,6 +440,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          district?: string | null
+          taluka?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          document_path?: string | null
           address?: string
           amenities?: string[] | null
           city?: string
@@ -630,6 +657,9 @@ export type Database = {
       }
       stations: {
         Row: {
+          district?: string | null
+          taluka?: string | null
+          opening_hours?: string | null
           access_type: Database["public"]["Enums"]["station_access_type"]
           address: string
           amenities: string[] | null
@@ -652,6 +682,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          district?: string | null
+          taluka?: string | null
+          opening_hours?: string | null
           access_type?: Database["public"]["Enums"]["station_access_type"]
           address: string
           amenities?: string[] | null
@@ -674,6 +707,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          district?: string | null
+          taluka?: string | null
+          opening_hours?: string | null
           access_type?: Database["public"]["Enums"]["station_access_type"]
           address?: string
           amenities?: string[] | null
@@ -731,6 +767,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      busy_until:{Args:{port:string};Returns:string|null}
+      wait_minutes:{Args:{port:string};Returns:number|null}
+ performance:{Args:Record<never,never>;Returns:{site:string;visits:number;kwh:number;revenue:number;commission:number;faults:number}[]}
+      reserve:{Args:{port:string;at_time:string;minutes:number};Returns:string}
+      cancel_slot:{Args:{slot:string};Returns:undefined}
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -10,16 +10,22 @@ type Msg = { role: "user" | "assistant"; content: string };
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 
 const STORAGE_KEY = "ChargeGo-chat-history";
-const WELCOME: Msg = { role: "assistant", content: "Hi! I'm the ChargeGo Assistant âš¡ Ask me anything about finding stations, booking, pricing, or the Partner Program." };
+const WELCOME: Msg = {
+  role: "assistant",
+  content:
+    "Hi! I'm the ChargeGo Assistant ⚡ Ask me anything about finding stations, booking, pricing, or the Partner Program.",
+};
 
 const loadMessages = (): Msg[] => {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return [WELCOME];
 };
 
@@ -44,7 +50,7 @@ const ChatBot = () => {
   }, [messages, scrollToBottom]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
   }, [messages]);
 
   useEffect(() => {
@@ -61,21 +67,47 @@ const ChatBot = () => {
     setIsLoading(true);
 
     let assistantSoFar = "";
-    const allMessages = [...messages, userMsg].filter((m) => m.role === "user" || m.role === "assistant");
+    const allMessages = [...messages, userMsg].filter(
+      (m) => m.role === "user" || m.role === "assistant",
+    );
 
     try {
+      if (import.meta.env.VITE_CHAT_ENABLED !== "true") {
+        const q = userMsg.content.toLowerCase();
+        const content = /book|reserv/.test(q)
+          ? "Sign in, open a supported station, then choose Reserve a connector. Manage reservations in Dashboard → Trips. Confirm access with the operator."
+          : /partner|host|property/.test(q)
+            ? "Use [List a site](/build) for new property applications or [Partner](/partner) for existing networks."
+            : /pay|price|cost/.test(q)
+              ? "Check pricing with the operator before charging. Recorded sessions appear in Dashboard → Trips."
+              : "[Find stations](/stations) and select your connector. Choose Nearest to use your location. For other questions, [contact support](/contact).";
+        setMessages((prev) => [...prev, { role: "assistant", content }]);
+        setIsLoading(false);
+        return;
+      }
       const resp = await fetch(CHAT_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages: allMessages.map((m) => ({ role: m.role, content: m.content })) }),
+        body: JSON.stringify({
+          messages: allMessages.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        }),
       });
 
       if (!resp.ok) {
-        const err = await resp.json().catch(() => ({ error: "Something went wrong" }));
-        toast({ title: "Chat Error", description: err.error || "Please try again.", variant: "destructive" });
+        const err = await resp
+          .json()
+          .catch(() => ({ error: "Something went wrong" }));
+        toast({
+          title: "Chat Error",
+          description: err.error || "Please try again.",
+          variant: "destructive",
+        });
         setIsLoading(false);
         return;
       }
@@ -109,14 +141,21 @@ const ChatBot = () => {
 
           try {
             const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+            const content = parsed.choices?.[0]?.delta?.content as
+              string | undefined;
             if (content) {
               assistantSoFar += content;
               const snap = assistantSoFar;
               setMessages((prev) => {
                 const last = prev[prev.length - 1];
-                if (last?.role === "assistant" && prev.length > 1 && prev[prev.length - 2]?.role === "user") {
-                  return prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: snap } : m));
+                if (
+                  last?.role === "assistant" &&
+                  prev.length > 1 &&
+                  prev[prev.length - 2]?.role === "user"
+                ) {
+                  return prev.map((m, i) =>
+                    i === prev.length - 1 ? { ...m, content: snap } : m,
+                  );
                 }
                 return [...prev, { role: "assistant", content: snap }];
               });
@@ -139,20 +178,29 @@ const ChatBot = () => {
           if (jsonStr === "[DONE]") continue;
           try {
             const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+            const content = parsed.choices?.[0]?.delta?.content as
+              string | undefined;
             if (content) {
               assistantSoFar += content;
               const snap = assistantSoFar;
               setMessages((prev) =>
-                prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: snap } : m))
+                prev.map((m, i) =>
+                  i === prev.length - 1 ? { ...m, content: snap } : m,
+                ),
               );
             }
-          } catch { /* ignore */ }
+          } catch {
+            /* ignore */
+          }
         }
       }
     } catch (e) {
       console.error("Chat stream error:", e);
-      toast({ title: "Connection Error", description: "Could not reach the assistant. Please try again.", variant: "destructive" });
+      toast({
+        title: "Connection Error",
+        description: "Could not reach the assistant. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -188,11 +236,18 @@ const ChatBot = () => {
                 <Bot className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">ChargeGo Assistant</p>
+                <p className="text-sm font-semibold text-foreground">
+                  ChargeGo Assistant
+                </p>
                 <p className="text-xs text-muted-foreground">Ask me anything</p>
               </div>
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setOpen(false)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setOpen(false)}
+            >
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -200,7 +255,10 @@ const ChatBot = () => {
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((msg, i) => (
-              <div key={i} className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                key={i}
+                className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+              >
                 {msg.role === "assistant" && (
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-1">
                     <Bot className="h-3 w-3 text-primary" />
@@ -250,7 +308,12 @@ const ChatBot = () => {
                 rows={1}
                 className="flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               />
-              <Button size="icon" onClick={send} disabled={!input.trim() || isLoading} className="h-9 w-9 flex-shrink-0">
+              <Button
+                size="icon"
+                onClick={send}
+                disabled={!input.trim() || isLoading}
+                className="h-9 w-9 flex-shrink-0"
+              >
                 <Send className="h-4 w-4" />
               </Button>
             </div>
