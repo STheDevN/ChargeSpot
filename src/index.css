@@ -119,3 +119,11 @@
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
   }
 }
+
+.leaflet-marker-icon.charge-group {
+ display:grid;place-items:center;border-radius:50%;
+ color:white;background:#064e40;font:700 12px system-ui;
+ border:2px solid #fff;box-shadow:0 0 0 5px #10b98142,0 3px 9px #022c2240;
+}
+.charge-pin {display:grid;place-items:center;color:white;font:900 18px/1 system-ui}
+.leaflet-marker-icon .charge-pin.bg-slate-500 {background:#113d47}

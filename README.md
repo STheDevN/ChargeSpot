@@ -1,3 +1,7 @@
+> **Worldwide finder** — See [coverage, attribution, configuration and updates](DIRECTORY.md).
+
+> **Updated implementation** — Start with [setup, verification and integration limits](IMPLEMENTATION.md). The following document is the original product brief.
+
 # EV Charging Station Finder & Partner Onboarding Platform
 
 A full project README for building an EV charging station finder, locator, booking, and landowner onboarding platform from scratch. The platform serves two sides: EV drivers who want to find and use chargers, and property owners such as highway hotels, landowners, petrol pumps, and commercial spaces that want to launch charging stations on their own land.

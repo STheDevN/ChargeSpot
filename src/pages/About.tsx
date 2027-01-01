@@ -28,7 +28,7 @@ const About = () => (
       <section className="mb-12">
         <h2 className="text-2xl font-semibold text-foreground mb-4">Our Story</h2>
         <p className="text-muted-foreground leading-relaxed mb-4">
-          Founded in 2024, ChargeGo was born from a simple frustration â€” finding a reliable EV charger shouldn't be harder than finding a gas station. Our team of EV enthusiasts and tech innovators set out to build the most comprehensive charging network platform.
+          Founded in 2024, ChargeGo was born from a simple frustration — finding a reliable EV charger shouldn't be harder than finding a gas station. Our team of EV enthusiasts and tech innovators set out to build the most comprehensive charging network platform.
         </p>
         <p className="text-muted-foreground leading-relaxed">
           Today, we connect hundreds of thousands of EV drivers with charging stations across the country, offering real-time availability, seamless booking, and transparent pricing.
@@ -41,7 +41,7 @@ const About = () => (
           {[
             { title: "Sustainability First", desc: "Every decision we make prioritizes environmental impact and promotes clean energy adoption." },
             { title: "User-Centric Design", desc: "We obsess over the driver experience, making charging as simple as plugging in." },
-            { title: "Transparency", desc: "Real-time data, honest pricing, and genuine reviews â€” no surprises." },
+            { title: "Transparency", desc: "Real-time data, honest pricing, and genuine reviews — no surprises." },
             { title: "Innovation", desc: "We continuously push boundaries with smart features, AI-powered recommendations, and cutting-edge technology." },
           ].map((v) => (
             <div key={v.title} className="glass rounded-xl p-6">

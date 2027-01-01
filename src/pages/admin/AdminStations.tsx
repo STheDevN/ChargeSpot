@@ -1,20 +1,38 @@
+import { StationEditor } from "@/components/Operations";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import {
-  Loader2, Zap, Eye, EyeOff, Trash2, Search, X, MapPin,
-  Filter, BarChart3,
+  Loader2,
+  Zap,
+  Eye,
+  EyeOff,
+  Trash2,
+  Search,
+  X,
+  MapPin,
+  Filter,
+  BarChart3,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -37,7 +55,7 @@ export const AdminStations = () => {
         .select("*, evses(id)")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data || []).map((s: any) => ({
+      return (data || []).map((s) => ({
         ...s,
         evse_count: Array.isArray(s.evses) ? s.evses.length : 0,
       }));
@@ -48,19 +66,27 @@ export const AdminStations = () => {
   const filterOptions = useMemo(() => {
     if (!stations) return { states: [], districts: [], talukas: [] };
 
-    const states = [...new Set(stations.map((s: any) => s.state).filter(Boolean))].sort();
+    const states = [
+      ...new Set(stations.map((s) => s.state).filter(Boolean)),
+    ].sort();
 
-    const filteredByState = selectedState !== ALL_VALUE
-      ? stations.filter((s: any) => s.state === selectedState)
-      : stations;
+    const filteredByState =
+      selectedState !== ALL_VALUE
+        ? stations.filter((s) => s.state === selectedState)
+        : stations;
 
-    const districts = [...new Set(filteredByState.map((s: any) => s.district).filter(Boolean))].sort();
+    const districts = [
+      ...new Set(filteredByState.map((s) => s.district).filter(Boolean)),
+    ].sort();
 
-    const filteredByDistrict = selectedDistrict !== ALL_VALUE
-      ? filteredByState.filter((s: any) => s.district === selectedDistrict)
-      : filteredByState;
+    const filteredByDistrict =
+      selectedDistrict !== ALL_VALUE
+        ? filteredByState.filter((s) => s.district === selectedDistrict)
+        : filteredByState;
 
-    const talukas = [...new Set(filteredByDistrict.map((s: any) => s.taluka).filter(Boolean))].sort();
+    const talukas = [
+      ...new Set(filteredByDistrict.map((s) => s.taluka).filter(Boolean)),
+    ].sort();
 
     return { states, districts, talukas };
   }, [stations, selectedState, selectedDistrict]);
@@ -68,79 +94,126 @@ export const AdminStations = () => {
   // Apply all filters
   const filteredStations = useMemo(() => {
     if (!stations) return [];
-    return stations.filter((s: any) => {
-      if (selectedState !== ALL_VALUE && s.state !== selectedState) return false;
-      if (selectedDistrict !== ALL_VALUE && s.district !== selectedDistrict) return false;
-      if (selectedTaluka !== ALL_VALUE && s.taluka !== selectedTaluka) return false;
-      if (selectedAccess !== ALL_VALUE && s.access_type !== selectedAccess) return false;
+    return stations.filter((s) => {
+      if (selectedState !== ALL_VALUE && s.state !== selectedState)
+        return false;
+      if (selectedDistrict !== ALL_VALUE && s.district !== selectedDistrict)
+        return false;
+      if (selectedTaluka !== ALL_VALUE && s.taluka !== selectedTaluka)
+        return false;
+      if (selectedAccess !== ALL_VALUE && s.access_type !== selectedAccess)
+        return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        const searchable = `${s.name} ${s.address} ${s.city} ${s.state} ${s.district || ''} ${s.taluka || ''}`.toLowerCase();
+        const searchable =
+          `${s.name} ${s.address} ${s.city} ${s.state} ${s.district || ""} ${s.taluka || ""}`.toLowerCase();
         if (!searchable.includes(q)) return false;
       }
       return true;
     });
-  }, [stations, selectedState, selectedDistrict, selectedTaluka, selectedAccess, searchQuery]);
+  }, [
+    stations,
+    selectedState,
+    selectedDistrict,
+    selectedTaluka,
+    selectedAccess,
+    searchQuery,
+  ]);
 
   // Summary stats
   const stats = useMemo(() => {
     const list = filteredStations || [];
     return {
       total: list.length,
-      published: list.filter((s: any) => s.is_published).length,
-      unpublished: list.filter((s: any) => !s.is_published).length,
-      active: list.filter((s: any) => s.is_active).length,
+      published: list.filter((s) => s.is_published).length,
+      unpublished: list.filter((s) => !s.is_published).length,
+      active: list.filter((s) => s.is_active).length,
     };
   }, [filteredStations]);
 
   // Toggle publish
   const togglePublish = useMutation({
-    mutationFn: async ({ id, is_published }: { id: string; is_published: boolean }) => {
+    mutationFn: async ({
+      id,
+      is_published,
+    }: {
+      id: string;
+      is_published: boolean;
+    }) => {
       const { error } = await supabase
         .from("stations")
         .update({ is_published })
-        .eq("id", id);
+        .eq("id", id)
+        .select()
+        .single();
       if (error) throw error;
     },
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ["admin-all-stations"] });
-      toast({ title: vars.is_published ? "Station published" : "Station unpublished" });
+      toast({
+        title: vars.is_published ? "Station published" : "Station unpublished",
+      });
     },
-    onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    onError: (err: Error) => {
+      toast({
+        title: "Error",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
   // Toggle active
   const toggleActive = useMutation({
-    mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
+    mutationFn: async ({
+      id,
+      is_active,
+    }: {
+      id: string;
+      is_active: boolean;
+    }) => {
       const { error } = await supabase
         .from("stations")
         .update({ is_active })
-        .eq("id", id);
+        .eq("id", id)
+        .select()
+        .single();
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-all-stations"] });
       toast({ title: "Station status updated" });
     },
-    onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    onError: (err: Error) => {
+      toast({
+        title: "Error",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
   // Delete station
   const deleteStation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("stations").delete().eq("id", id);
+      const { error } = await supabase
+        .from("stations")
+        .delete()
+        .eq("id", id)
+        .select()
+        .single();
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-all-stations"] });
       toast({ title: "Station deleted" });
     },
-    onError: (err: any) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    onError: (err: Error) => {
+      toast({
+        title: "Error",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -152,15 +225,25 @@ export const AdminStations = () => {
     setSearchQuery("");
   };
 
-  const hasActiveFilters = selectedState !== ALL_VALUE || selectedDistrict !== ALL_VALUE || selectedTaluka !== ALL_VALUE || selectedAccess !== ALL_VALUE || searchQuery;
+  const hasActiveFilters =
+    selectedState !== ALL_VALUE ||
+    selectedDistrict !== ALL_VALUE ||
+    selectedTaluka !== ALL_VALUE ||
+    selectedAccess !== ALL_VALUE ||
+    searchQuery;
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Stations Management</h1>
-          <p className="text-muted-foreground mt-1">Manage all charging stations across the network.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Stations Management
+          </h1>
+          <StationEditor />
+          <p className="text-muted-foreground mt-1">
+            Manage all charging stations across the network.
+          </p>
         </div>
       </div>
 
@@ -217,9 +300,16 @@ export const AdminStations = () => {
         <CardContent className="py-4">
           <div className="flex items-center gap-2 mb-3">
             <Filter className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-foreground">Filter Stations</span>
+            <span className="text-sm font-medium text-foreground">
+              Filter Stations
+            </span>
             {hasActiveFilters && (
-              <Button variant="ghost" size="sm" className="ml-auto text-xs h-7" onClick={clearFilters}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto text-xs h-7"
+                onClick={clearFilters}
+              >
                 <X className="h-3 w-3 mr-1" /> Clear All
               </Button>
             )}
@@ -252,7 +342,9 @@ export const AdminStations = () => {
               <SelectContent>
                 <SelectItem value={ALL_VALUE}>All States</SelectItem>
                 {filterOptions.states.map((state: string) => (
-                  <SelectItem key={state} value={state}>{state}</SelectItem>
+                  <SelectItem key={state} value={state}>
+                    {state}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -264,15 +356,28 @@ export const AdminStations = () => {
                 setSelectedDistrict(v);
                 setSelectedTaluka(ALL_VALUE);
               }}
-              disabled={selectedState === ALL_VALUE || filterOptions.districts.length === 0}
+              disabled={
+                selectedState === ALL_VALUE ||
+                filterOptions.districts.length === 0
+              }
             >
               <SelectTrigger>
-                <SelectValue placeholder={selectedState === ALL_VALUE ? "Select State first" : filterOptions.districts.length === 0 ? "No districts" : "All Districts"} />
+                <SelectValue
+                  placeholder={
+                    selectedState === ALL_VALUE
+                      ? "Select State first"
+                      : filterOptions.districts.length === 0
+                        ? "No districts"
+                        : "All Districts"
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_VALUE}>All Districts</SelectItem>
                 {filterOptions.districts.map((d: string) => (
-                  <SelectItem key={d} value={d}>{d}</SelectItem>
+                  <SelectItem key={d} value={d}>
+                    {d}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -281,15 +386,28 @@ export const AdminStations = () => {
             <Select
               value={selectedTaluka}
               onValueChange={setSelectedTaluka}
-              disabled={selectedDistrict === ALL_VALUE || filterOptions.talukas.length === 0}
+              disabled={
+                selectedDistrict === ALL_VALUE ||
+                filterOptions.talukas.length === 0
+              }
             >
               <SelectTrigger>
-                <SelectValue placeholder={selectedDistrict === ALL_VALUE ? "Select District first" : filterOptions.talukas.length === 0 ? "No talukas" : "All Talukas"} />
+                <SelectValue
+                  placeholder={
+                    selectedDistrict === ALL_VALUE
+                      ? "Select District first"
+                      : filterOptions.talukas.length === 0
+                        ? "No talukas"
+                        : "All Talukas"
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_VALUE}>All Talukas</SelectItem>
                 {filterOptions.talukas.map((t: string) => (
-                  <SelectItem key={t} value={t}>{t}</SelectItem>
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -333,29 +451,41 @@ export const AdminStations = () => {
               </TableRow>
             ) : filteredStations.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={7}
+                  className="h-32 text-center text-muted-foreground"
+                >
                   {hasActiveFilters
                     ? "No stations match your filters."
                     : "No stations found in the database."}
                 </TableCell>
               </TableRow>
             ) : (
-              filteredStations.map((station: any) => (
+              filteredStations.map((station) => (
                 <TableRow key={station.id}>
                   {/* Station Name */}
                   <TableCell>
                     <div className="font-semibold">{station.name}</div>
-                    <div className="text-xs text-muted-foreground truncate max-w-[200px]" title={station.address}>
+                    <StationEditor station={station} />
+                    <div
+                      className="text-xs text-muted-foreground truncate max-w-[200px]"
+                      title={station.address}
+                    >
                       {station.address}
                     </div>
                   </TableCell>
 
                   {/* Location Hierarchy */}
                   <TableCell>
-                    <div className="text-sm">{station.city}{station.state ? `, ${station.state}` : ''}</div>
+                    <div className="text-sm">
+                      {station.city}
+                      {station.state ? `, ${station.state}` : ""}
+                    </div>
                     {(station.district || station.taluka) && (
                       <div className="text-xs text-muted-foreground">
-                        {[station.district, station.taluka].filter(Boolean).join(" → ")}
+                        {[station.district, station.taluka]
+                          .filter(Boolean)
+                          .join(" → ")}
                       </div>
                     )}
                   </TableCell>
@@ -370,7 +500,9 @@ export const AdminStations = () => {
                   {/* EVSE Count */}
                   <TableCell>
                     <span className="font-medium">{station.evse_count}</span>
-                    <span className="text-xs text-muted-foreground ml-1">EVSEs</span>
+                    <span className="text-xs text-muted-foreground ml-1">
+                      EVSEs
+                    </span>
                   </TableCell>
 
                   {/* Status */}
@@ -383,7 +515,10 @@ export const AdminStations = () => {
                         {station.is_published ? "Published" : "Unpublished"}
                       </Badge>
                       {!station.is_active && (
-                        <Badge variant="destructive" className="text-[10px] w-fit">
+                        <Badge
+                          variant="destructive"
+                          className="text-[10px] w-fit"
+                        >
                           Inactive
                         </Badge>
                       )}
@@ -399,19 +534,38 @@ export const AdminStations = () => {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={toggleActive.isPending}
+                        onClick={() =>
+                          toggleActive.mutate({
+                            id: station.id,
+                            is_active: !station.is_active,
+                          })
+                        }
+                      >
+                        {station.is_active ? "Deactivate" : "Activate"}
+                      </Button>
+                      <Button
                         size="sm"
                         variant={station.is_published ? "outline" : "default"}
                         className="text-xs h-8"
                         title={station.is_published ? "Unpublish" : "Publish"}
-                        onClick={() => togglePublish.mutate({
-                          id: station.id,
-                          is_published: !station.is_published,
-                        })}
+                        onClick={() =>
+                          togglePublish.mutate({
+                            id: station.id,
+                            is_published: !station.is_published,
+                          })
+                        }
                       >
                         {station.is_published ? (
-                          <><EyeOff className="h-3 w-3 mr-1" /> Unpublish</>
+                          <>
+                            <EyeOff className="h-3 w-3 mr-1" /> Unpublish
+                          </>
                         ) : (
-                          <><Eye className="h-3 w-3 mr-1" /> Publish</>
+                          <>
+                            <Eye className="h-3 w-3 mr-1" /> Publish
+                          </>
                         )}
                       </Button>
                       <Button
@@ -420,7 +574,11 @@ export const AdminStations = () => {
                         className="text-xs h-8 text-destructive hover:text-destructive"
                         title="Delete station"
                         onClick={() => {
-                          if (confirm(`Delete "${station.name}"? This cannot be undone.`)) {
+                          if (
+                            confirm(
+                              `Delete "${station.name}"? This cannot be undone.`,
+                            )
+                          ) {
                             deleteStation.mutate(station.id);
                           }
                         }}

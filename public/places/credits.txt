@@ -1,0 +1,1 @@
+Place names, country, population and coordinates extracted and normalized from GeoNames cities5000. https://download.geonames.org/export/dump/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/

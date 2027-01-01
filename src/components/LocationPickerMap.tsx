@@ -1,3 +1,4 @@
+import { basemap } from "@/lib/basemap";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -5,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Navigation } from "lucide-react";
 
 // Fix default marker icons
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+  iconRetinaUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
+  iconUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
+  shadowUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
 interface LocationPickerMapProps {
@@ -18,7 +22,11 @@ interface LocationPickerMapProps {
   defaultLng?: number;
 }
 
-export default function LocationPickerMap({ onLocationSelect, defaultLat, defaultLng }: LocationPickerMapProps) {
+export default function LocationPickerMap({
+  onLocationSelect,
+  defaultLat,
+  defaultLng,
+}: LocationPickerMapProps) {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<L.Marker | null>(null);
@@ -27,32 +35,32 @@ export default function LocationPickerMap({ onLocationSelect, defaultLat, defaul
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const initialPos: [number, number] = defaultLat && defaultLng 
-      ? [defaultLat, defaultLng] 
-      : [18.5204, 73.8567]; // default to Pune
+    const initialPos: [number, number] =
+      defaultLat && defaultLng ? [defaultLat, defaultLng] : [18.5204, 73.8567]; // default to Pune
 
     const map = L.map(containerRef.current).setView(initialPos, 13);
-    
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 20
-    }).addTo(map);
+
+    basemap(map);
 
     mapRef.current = map;
 
     if (defaultLat && defaultLng) {
-      markerRef.current = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-      markerRef.current.on('dragend', () => {
+      markerRef.current = L.marker([defaultLat, defaultLng], {
+        draggable: true,
+      }).addTo(map);
+      markerRef.current.on("dragend", () => {
         const pos = markerRef.current!.getLatLng();
         onLocationSelect(pos.lat, pos.lng);
       });
     }
 
-    map.on('click', (e: L.LeafletMouseEvent) => {
+    map.on("click", (e: L.LeafletMouseEvent) => {
       const { lat, lng } = e.latlng;
       if (!markerRef.current) {
-        markerRef.current = L.marker([lat, lng], { draggable: true }).addTo(map);
-        markerRef.current.on('dragend', () => {
+        markerRef.current = L.marker([lat, lng], { draggable: true }).addTo(
+          map,
+        );
+        markerRef.current.on("dragend", () => {
           const pos = markerRef.current!.getLatLng();
           onLocationSelect(pos.lat, pos.lng);
         });
@@ -77,8 +85,10 @@ export default function LocationPickerMap({ onLocationSelect, defaultLat, defaul
         if (mapRef.current) {
           mapRef.current.setView([lat, lng], 16);
           if (!markerRef.current) {
-            markerRef.current = L.marker([lat, lng], { draggable: true }).addTo(mapRef.current);
-            markerRef.current.on('dragend', () => {
+            markerRef.current = L.marker([lat, lng], { draggable: true }).addTo(
+              mapRef.current,
+            );
+            markerRef.current.on("dragend", () => {
               const p = markerRef.current!.getLatLng();
               onLocationSelect(p.lat, p.lng);
             });
@@ -90,19 +100,19 @@ export default function LocationPickerMap({ onLocationSelect, defaultLat, defaul
         setLocating(false);
       },
       () => setLocating(false),
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true },
     );
   };
 
   return (
     <div className="relative rounded-xl overflow-hidden border border-border h-[300px] w-full">
       <div className="absolute top-3 right-3 z-[1000]">
-        <Button 
-          type="button" 
-          size="sm" 
-          variant="secondary" 
-          onClick={handleLocate} 
-          disabled={locating} 
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={handleLocate}
+          disabled={locating}
           className="shadow-lg"
         >
           <Navigation className="h-4 w-4 mr-1" />
